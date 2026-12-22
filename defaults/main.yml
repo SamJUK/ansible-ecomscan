@@ -11,6 +11,7 @@ ecomscan_slack_webhook: ""
 ecomscan_report_email: root@localhost.local
 ecomscan_project_root: /var/www/vhosts/magento2/htdocs/
 ecomscan_minimum_confidence: 50
+ecomscan_minimum_severity: null
 ecomscan_maximum_filesize: 20000000
 ecomscan_deep: false
 ecomscan_assert_no_malware: false

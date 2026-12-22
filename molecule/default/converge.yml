@@ -23,6 +23,10 @@
       when: "'infected' in inventory_hostname"
 
   post_tasks:
+    - name: Assert configured severity is passed to on-demand scans
+      ansible.builtin.assert:
+        that: "'--severity=40' in ecomscan_scan.cmd"
+
     - name: Assert Malware is detected
       ansible.builtin.assert:
         that: "'MALWARE' in ecomscan_scan.stdout"
@@ -38,6 +42,7 @@
       ecomscan_project_root: /var/www/vhosts/magento2/htdocs
       ecomscan_skip_dashboard: false
       ecomscan_minimum_confidence: "0" # Make sure we flag the test malware
+      ecomscan_minimum_severity: 40
 
 # Assert that the cron job is installed successfully, when using a paid license
 - name: Test Cron Installation
@@ -63,6 +68,10 @@
       ansible.builtin.assert:
         that: cron_check.stat.exists
 
+    - name: Assert configured severity is passed to scheduled scans
+      ansible.builtin.assert:
+        that: "'--severity=40' in (cron_content.content | b64decode)"
+
     - name: Assert Slack Webhook is passed to cron command
       ansible.builtin.assert:
         that:
@@ -73,6 +82,7 @@
       ecomscan_key: "ABCDEFG"
       ecomscan_cron: true
       ecomscan_run: false
+      ecomscan_minimum_severity: 40
       ecomscan_slack_webhook: "https://hooks.slack.test/services/ABC/DEF/XYZ"
 
 # Test case for asserting the cron installation cannot be used with a trial key

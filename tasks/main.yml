@@ -18,6 +18,15 @@
     mode: '0744'
   when: ecomscan_binary_download
 
+- name: Validate vulnerability severity threshold
+  ansible.builtin.assert:
+    that:
+      - ecomscan_minimum_severity is integer
+      - ecomscan_minimum_severity >= 0
+      - ecomscan_minimum_severity <= 100
+    fail_msg: "ecomscan_minimum_severity must be null or an integer from 0 to 100."
+  when: ecomscan_minimum_severity is not none
+
 - name: Configure Cron
   ansible.builtin.copy:
     content: >
@@ -27,6 +36,7 @@
       {{ ecomscan_binary_path }}
       --key={{ ecomscan_key }}
       --min-confidence={{ ecomscan_minimum_confidence }}
+      {{ ('--severity=' ~ ecomscan_minimum_severity) if ecomscan_minimum_severity is not none else '' }}
       --maxsize={{ ecomscan_maximum_filesize }}
       --monitor={{ ecomscan_report_email }}
       {{ ecomscan_slack_webhook | ternary('--slack=' ~ ecomscan_slack_webhook, '') }}
@@ -44,6 +54,7 @@
       {{ ecomscan_binary_path }}
       --key={{ ecomscan_key }}
       --min-confidence={{ ecomscan_minimum_confidence }}
+      {{ ('--severity=' ~ ecomscan_minimum_severity) if ecomscan_minimum_severity is not none else '' }}
       --maxsize={{ ecomscan_maximum_filesize }}
       --report={{ ecomscan_report_email }}
       {{ ecomscan_slack_webhook | ternary('--slack=' ~ ecomscan_slack_webhook, '') }}

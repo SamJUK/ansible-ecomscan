@@ -120,6 +120,22 @@ ecomscan_minimum_confidence: 50
 The minimum confidence value that Ecomscan uses to determine if a file is clean
 
 ```yaml
+ecomscan_minimum_severity: null
+```
+Optional minimum vulnerability severity score (integer 0–100). Omit or leave
+as `null` to use the scanner's own default and preserve compatibility with
+older releases. eComscan 1.9.25 or newer is required for current Magento
+extension advisories and the severity setting. Its default is 90 (high,
+critical, or exploited); set `ecomscan_minimum_severity: 40` on a CI/reporting
+path to include lower and unrated extension advisories. Severity is separate
+from detection confidence. See the [Sansec release notes](https://sansec.io/guides/changelog#v1925-released-december-18th-2026).
+
+`ecomscan_assert_no_vulnerabilities` checks the findings the scanner reports;
+it does not guarantee all severities were checked or that the advisory feed
+loaded successfully. Check the scan version and advisory-fetch warnings before
+treating a clean result as complete coverage.
+
+```yaml
 ecomscan_maximum_filesize: 20000000
 ```
 The maximum file size in bytes to scan, anything larger will be skipped.
